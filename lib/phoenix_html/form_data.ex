@@ -57,6 +57,14 @@ defprotocol Phoenix.HTML.FormData do
 
     * `:action` - The user defined action being taken by the form, such
       as `:validate`, `:save`, etc.
+
+  ## Map options
+
+  The implementation for maps also accepts:
+
+    * `:errors` - a keyword list of errors for the nested form, such as
+      `[city: {"can't be blank", []}]`, as given to `to_form/2`. Only used
+      when the field holds a single map. Defaults to `[]`.
   """
   @spec to_form(t, Phoenix.HTML.Form.t(), Phoenix.HTML.Form.field(), Keyword.t()) ::
           [Phoenix.HTML.Form.t()]
@@ -122,6 +130,7 @@ defimpl Phoenix.HTML.FormData, for: Map do
     {id, opts} = Keyword.pop(opts, :id)
     {hidden, opts} = Keyword.pop(opts, :hidden, [])
     {action, opts} = Keyword.pop(opts, :action, form.action)
+    {errors, opts} = Keyword.pop(opts, :errors, [])
 
     id = to_string(id || form.id <> "_#{field}")
     name = to_string(name || form.name <> "[#{field}]")
@@ -140,6 +149,7 @@ defimpl Phoenix.HTML.FormData, for: Map do
             action: action,
             params: params || %{},
             hidden: hidden,
+            errors: errors,
             options: opts
           }
         ]
