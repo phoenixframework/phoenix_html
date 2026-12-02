@@ -525,20 +525,6 @@ defmodule Phoenix.HTML.FormTest do
              } = f2[:year]
     end
 
-    test "many: with errors" do
-      [f1, f2] =
-        nested_form(:dates, default: [%{}, %{}], errors: [[year: {"is invalid", []}]])
-
-      assert %Phoenix.HTML.FormField{
-               field: :year,
-               errors: [{"is invalid", []}]
-             } = f1[:year]
-
-      assert f2.errors == []
-      assert %Phoenix.HTML.FormField{field: :year, errors: []} = f2[:year]
-      refute Keyword.has_key?(f1.options, :errors)
-    end
-
     @prepend_append [
       prepend: [%{year: 2008}],
       append: [%{year: 2022}],

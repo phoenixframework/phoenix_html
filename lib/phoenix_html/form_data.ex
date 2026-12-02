@@ -62,10 +62,9 @@ defprotocol Phoenix.HTML.FormData do
 
   The implementation for maps also accepts:
 
-    * `:errors` - the errors of the nested form. When the field holds a
-      single map, a keyword list of errors, such as `[city: {"can't be blank", []}]`.
-      When it holds a list, a list with one keyword list of errors per entry,
-      matched to each nested form by its `:index`. Defaults to `[]`.
+    * `:errors` - a keyword list of errors for the nested form, such as
+      `[city: {"can't be blank", []}]`, as given to `to_form/2`. Only used
+      when the field holds a single map. Defaults to `[]`.
   """
   @spec to_form(t, Phoenix.HTML.Form.t(), Phoenix.HTML.Form.field(), Keyword.t()) ::
           [Phoenix.HTML.Form.t()]
@@ -179,7 +178,6 @@ defimpl Phoenix.HTML.FormData, for: Map do
             data: data,
             params: params,
             hidden: hidden,
-            errors: Enum.at(errors, index, []),
             options: opts
           }
         end
