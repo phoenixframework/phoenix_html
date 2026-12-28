@@ -493,6 +493,22 @@ defmodule Phoenix.HTML.FormTest do
              } = f2[:year]
     end
 
+    test "many: sorts params by numeric index" do
+      dates =
+        for i <- 0..11, into: %{} do
+          {Integer.to_string(i), %{"year" => Integer.to_string(2000 + i)}}
+        end
+
+      map = %{"dates" => dates}
+      form = Phoenix.HTML.FormData.to_form(map, as: "search")
+      forms = Phoenix.HTML.FormData.to_form(map, form, :dates, default: [%{}])
+
+      assert Enum.map(forms, & &1[:year].value) ==
+               Enum.map(2000..2011, &Integer.to_string/1)
+
+      assert Enum.map(forms, & &1.index) == Enum.to_list(0..11)
+    end
+
     test "many: with name and id" do
       [f1, f2] = nested_form(:dates, default: [%{year: 1000}, %{year: 1001}], as: :foo, id: :bar)
 
