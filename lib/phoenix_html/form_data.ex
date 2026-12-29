@@ -149,7 +149,8 @@ defimpl Phoenix.HTML.FormData, for: Map do
         entries =
           if params do
             params
-            |> Enum.sort_by(&elem(&1, 0))
+            |> Enum.map(&key_as_int/1)
+            |> Enum.sort()
             |> Enum.map(&{nil, elem(&1, 1)})
           else
             Enum.map(prepend ++ default ++ append, &{&1, %{}})
@@ -185,6 +186,19 @@ defimpl Phoenix.HTML.FormData, for: Map do
   end
 
   def input_validations(_map, _form, _field), do: []
+
+  # Params for nested forms are keyed by their index as a string,
+  # so sort numerically ("2" before "10") instead of lexicographically.
+  # We check for the byte size to avoid creating unnecessary large integers
+  # which would never map to a database key (u64 is 20 digits only).
+  defp key_as_int({key, val}) when is_binary(key) and byte_size(key) < 32 do
+    case Integer.parse(key) do
+      {key, ""} -> {key, val}
+      _ -> {key, val}
+    end
+  end
+
+  defp key_as_int(key_val), do: key_val
 
   # Normalize field name to string version
   defp field_to_string(field) when is_atom(field), do: Atom.to_string(field)
